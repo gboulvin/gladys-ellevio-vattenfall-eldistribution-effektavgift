@@ -1,45 +1,42 @@
 // -----------------------------------------------------------------------------
-// Integration configuration.
+// Integration configuration, filled in by the user from the `config_schema` of
+// the manifest. Defaults MUST stay consistent with the manifest `default`s.
 //
-// The configuration is filled in by the user in Gladys, from the `config_schema`
-// declared in `gladys-assistant-integration.json`. The SDK fetches it for you
-// (`gladys.getConfig()`) and notifies you of every change through
-// `gladys.onConfigUpdated()`.
-//
-// This module only provides defaults and normalizes the received object, so the
-// rest of the code never has to deal with `undefined`.
+// The tariff defaults describe Ellevio's power fee (average of the 3 highest
+// hourly peaks of distinct days, night hours counted at half). The price per kW
+// changes every year: the user is expected to enter the one of their invoice.
 // -----------------------------------------------------------------------------
 
-// Defaults: they MUST stay consistent with the `default` values declared in the
-// `config_schema` of the manifest.
 export const DEFAULT_CONFIG = {
-  latitude: 48.8566, // Paris
-  longitude: 2.3522,
-  unit: 'celsius', // 'celsius' | 'fahrenheit'
-  // Seconds between two reads of the polled sensors. Gladys polls at most once
-  // a minute: slower intervals are applied by skipping polls (see
-  // createPoller in src/devices/index.js).
-  poll_frequency: 300,
-  // Reserved key (NOT in config_schema): because the manifest declares both
-  // 'local' and 'cloud' in its `transports` field, Gladys shows a standard
-  // "Prefer the local connection" toggle and sends the user's choice here.
-  // Read-only for the integration; defaults to true.
-  GLADYS_PREFER_LOCAL: true,
+  tariff_per_kw: 80, // SEK per kW and month
+  peak_count: 3,
+  night_factor: 0.5,
+  night_start: 22,
+  night_end: 6,
+  alert_threshold_kw: 5,
 };
 
+function number(raw, key, { min, max, integer = false } = {}) {
+  let value = Number(raw[key] ?? DEFAULT_CONFIG[key]);
+  if (!Number.isFinite(value)) value = DEFAULT_CONFIG[key];
+  if (integer) value = Math.round(value);
+  if (min !== undefined) value = Math.max(min, value);
+  if (max !== undefined) value = Math.min(max, value);
+  return value;
+}
+
 /**
- * Merge the user config with the defaults.
+ * Merge the user config with the defaults and force the types (a form can send
+ * strings).
  * @param {Record<string, unknown>} raw config returned by the SDK
  */
 export function normalizeConfig(raw = {}) {
   return {
-    ...DEFAULT_CONFIG,
-    ...raw,
-    // Force the types: config may arrive as strings from a form.
-    latitude: Number(raw.latitude ?? DEFAULT_CONFIG.latitude),
-    longitude: Number(raw.longitude ?? DEFAULT_CONFIG.longitude),
-    poll_frequency: Number(raw.poll_frequency ?? DEFAULT_CONFIG.poll_frequency),
-    // The preference is a boolean; anything but an explicit false means true.
-    GLADYS_PREFER_LOCAL: raw.GLADYS_PREFER_LOCAL !== false,
+    tariff_per_kw: number(raw, 'tariff_per_kw', { min: 0 }),
+    peak_count: number(raw, 'peak_count', { min: 1, max: 10, integer: true }),
+    night_factor: number(raw, 'night_factor', { min: 0, max: 1 }),
+    night_start: number(raw, 'night_start', { min: 0, max: 23, integer: true }),
+    night_end: number(raw, 'night_end', { min: 0, max: 23, integer: true }),
+    alert_threshold_kw: number(raw, 'alert_threshold_kw', { min: 0 }),
   };
 }

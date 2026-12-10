@@ -1,21 +1,22 @@
-# Ellevio
+# Ellevio / Vattenfall Eldistribution (effektavgift)
 
-Intégration Ellevio / Vattenfall Eldistribution (effektavgift) pour Gladys Assistant.
+Estime l'**effektavgift** suédois (tarif réseau à la puissance) du mois en cours. Les frais sont un prix par kW multiplié par la moyenne de vos plus hauts pics horaires du mois, un par jour. Certains opérateurs, comme Ellevio, comptent les heures de nuit (22 h-6 h) de moitié.
 
-## Installation
+## Fonctionnement
 
-1. Dans Gladys, ouvrez **Intégrations**, puis le store des intégrations externes.
-2. Cherchez **Ellevio** et cliquez sur **Installer**.
-3. Attendez que le conteneur démarre : l'intégration apparaît dans la liste.
+Aucune API publique ne donne accès aux chiffres du gestionnaire de réseau : l'intégration calcule l'estimation elle-même, en local, à partir de la puissance de votre foyer. Alimentez-la avec l'action de scène **Enregistrer la puissance du foyer** (par exemple chaque minute, depuis la puissance de votre compteur) : elle moyenne les mesures par heure locale (heure de Stockholm), garde le plus haut pic de chaque jour et moyenne les plus hauts.
 
 ## Configuration
 
-Ouvrez l'onglet **Configuration** de l'intégration et remplissez les champs demandés. Chaque champ est expliqué directement à l'écran. Enregistrez : l'intégration se connecte et affiche son état.
+- **Tarif** : SEK par kW et par mois, d'après votre facture de réseau (la valeur par défaut n'est qu'un exemple).
+- **Nombre de pics moyennés** : 3 chez Ellevio.
+- **Pondération de nuit**, **début / fin de la nuit** : Ellevio compte 22 h-6 h à 0,5 ; mettez 1 pour ne rien pondérer.
+- **Seuil d'alerte** : puissance horaire pondérée qui déclenche l'alerte.
 
-## Utilisation
+L'intégration crée un appareil, **Effektavgift**, avec la puissance moyenne horaire, la moyenne des pics du mois et les frais estimés (SEK). Ces chiffres sont des estimations : votre facture fait foi.
 
-Les appareils trouvés par l'intégration apparaissent dans Gladys. Vous pouvez les ajouter à vos tableaux de bord et les utiliser dans vos scènes.
+## Scènes et tableaux de bord
 
-## Aide
-
-Une question ou un problème ? Posez-la sur le [forum de la communauté Gladys](https://community.gladysassistant.com) ou ouvrez une issue sur le [dépôt GitHub](https://github.com/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift/issues).
+- Actions : **Enregistrer la puissance du foyer** (sorties : moyenne horaire, moyenne des pics, frais) et **Obtenir l'estimation des frais**.
+- Déclencheurs : **Seuil de puissance dépassé** (une fois par heure) et **Pic du mois en hausse**.
+- Widget **Effektavgift** : moyenne des pics, frais estimés, plus hauts pics journaliers et bouton de rafraîchissement.
