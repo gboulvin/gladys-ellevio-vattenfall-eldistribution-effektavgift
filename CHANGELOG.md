@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-10
+
 ### Added
 
 - First version of the Ellevio integration, created from the Gladys JavaScript template.
@@ -25,4 +27,5 @@ the notes of the version's GitHub Release.
 
 - The demo devices, weather driver and demo scene entries of the template.
 
-[Unreleased]: https://github.com/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift/commits/main
+[Unreleased]: https://github.com/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift/releases/tag/v1.1.0

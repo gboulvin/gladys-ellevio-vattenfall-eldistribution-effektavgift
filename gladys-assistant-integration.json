@@ -8,8 +8,8 @@
     "de": "Schätzt die schwedische Leistungsgebühr (effektavgift) anhand Ihrer Stundenspitzen",
     "es": "Estima la tarifa de red sueca por potencia (effektavgift) según tus picos horarios"
   },
-  "version": "1.0.0",
-  "docker_image": "ghcr.io/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift:1.0.0",
+  "version": "1.1.0",
+  "docker_image": "ghcr.io/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift:1.1.0",
   "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift/main/cover.png",
   "categories": ["energy"],
