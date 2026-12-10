@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 534" width="800" height="534">
+  <rect width="800" height="534" fill="#0b2a4a"/>
+  <rect x="0" y="400" width="800" height="134" fill="#071d35"/>
+  <g fill="#1d5f9e">
+    <rect x="90" y="300" width="60" height="100"/>
+    <rect x="170" y="260" width="60" height="140"/>
+    <rect x="250" y="320" width="60" height="80"/>
+  </g>
+  <rect x="330" y="150" width="60" height="250" fill="#ffd400"/>
+  <g fill="#1d5f9e">
+    <rect x="410" y="280" width="60" height="120"/>
+    <rect x="490" y="310" width="60" height="90"/>
+    <rect x="570" y="340" width="60" height="60"/>
+  </g>
+  <path d="M410 70 L350 160 H395 L375 235 L445 135 H400 Z" fill="#ffd400" transform="translate(300 -40)"/>
+  <text x="400" y="470" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="#ffffff">Ellevio</text>
+  <text x="400" y="510" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#9cc4ea">effektavgift</text>
+</svg>

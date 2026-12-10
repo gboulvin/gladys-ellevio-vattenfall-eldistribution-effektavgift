@@ -3,177 +3,424 @@
   "type": "device",
   "name": "Ellevio",
   "description": {
-    "en": "Tarifs réseau suédois à composante de puissance",
-    "fr": "Intégration Ellevio / Vattenfall Eldistribution (effektavgift) pour Gladys Assistant.",
-    "de": "Ellevio / Vattenfall Eldistribution (effektavgift)-Integration für Gladys Assistant.",
-    "es": "Integración de Ellevio / Vattenfall Eldistribution (effektavgift) para Gladys Assistant."
+    "en": "Estimate the Swedish power-based grid fee (effektavgift) from your hourly peaks",
+    "fr": "Estime l'effektavgift suédois (tarif réseau à la puissance) selon vos pics horaires",
+    "de": "Schätzt die schwedische Leistungsgebühr (effektavgift) anhand Ihrer Stundenspitzen",
+    "es": "Estima la tarifa de red sueca por potencia (effektavgift) según tus picos horarios"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift:1.0.0",
-  "gladys_version": ">=5.1.0",
+  "gladys_version": ">=5.3.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift/main/cover.png",
   "categories": ["energy"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
-      "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+      "label": {
+        "en": "How it works",
+        "fr": "Fonctionnement",
+        "de": "Funktionsweise",
+        "es": "Funcionamiento"
       },
-      "links": [
-        {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
-        }
-      ]
+      "description": {
+        "en": "The fee is the tariff times the average of your highest hourly peaks, one per day. Enter your tariff, then feed the integration with your power through the scene action.",
+        "fr": "Le tarif est multiplié par la moyenne de vos plus hauts pics horaires, un par jour. Saisissez votre tarif, puis alimentez l'intégration avec votre puissance via l'action de scène.",
+        "de": "Die Gebühr ist der Tarif mal der Mittelwert Ihrer höchsten Stundenspitzen, eine pro Tag. Tarif eintragen und die Leistung über die Szenenaktion zuführen.",
+        "es": "La tarifa se multiplica por la media de sus picos horarios más altos, uno por día. Indique su tarifa y envíe su potencia con la acción de escena."
+      }
     },
     {
-      "key": "latitude",
+      "key": "tariff_per_kw",
       "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Tariff (SEK per kW and month)",
+        "fr": "Tarif (SEK par kW et par mois)",
+        "de": "Tarif (SEK pro kW und Monat)",
+        "es": "Tarifa (SEK por kW y mes)"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "Price of the power fee, found on your grid invoice.",
+        "fr": "Prix de l'effektavgift, indiqué sur votre facture de réseau.",
+        "de": "Preis der Leistungsgebühr laut Netzrechnung.",
+        "es": "Precio de la tarifa por potencia, indicado en su factura de red."
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": 80,
+      "min": 0,
+      "max": 1000,
+      "placeholder": {
+        "en": "e.g. 80",
+        "fr": "ex. 80",
+        "de": "z. B. 80",
+        "es": "p. ej. 80"
+      }
     },
     {
-      "key": "longitude",
+      "key": "peak_count",
       "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "label": {
+        "en": "Number of peaks averaged",
+        "fr": "Nombre de pics moyennés",
+        "de": "Anzahl gemittelter Spitzen",
+        "es": "Número de picos promediados"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
-    },
-    {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Highest daily peaks of the month taken into account (3 at Ellevio).",
+        "fr": "Plus hauts pics journaliers du mois pris en compte (3 chez Ellevio).",
+        "de": "Berücksichtigte höchste Tagesspitzen des Monats (3 bei Ellevio).",
+        "es": "Picos diarios más altos del mes considerados (3 en Ellevio)."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
-    }
-  ],
-  "actions": [
-    {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
+      "default": 3,
+      "min": 1,
+      "max": 10,
+      "placeholder": {
+        "en": "e.g. 3",
+        "fr": "ex. 3",
+        "de": "z. B. 3",
+        "es": "p. ej. 3"
+      }
     },
     {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "night_factor",
+      "type": "number",
+      "label": {
+        "en": "Night weighting",
+        "fr": "Pondération de nuit",
+        "de": "Nachtgewichtung",
+        "es": "Ponderación nocturna"
+      },
+      "description": {
+        "en": "Factor applied to night hours (0.5 = counted at half, 1 = no weighting).",
+        "fr": "Facteur appliqué aux heures de nuit (0,5 = compté de moitié, 1 = aucune).",
+        "de": "Faktor für Nachtstunden (0,5 = zur Hälfte, 1 = keine Gewichtung).",
+        "es": "Factor aplicado a las horas nocturnas (0,5 = la mitad, 1 = sin ponderación)."
+      },
+      "required": false,
+      "default": 0.5,
+      "min": 0,
+      "max": 1,
+      "placeholder": {
+        "en": "e.g. 0.5",
+        "fr": "ex. 0.5",
+        "de": "z. B. 0.5",
+        "es": "p. ej. 0.5"
+      }
+    },
+    {
+      "key": "night_start",
+      "type": "number",
+      "label": {
+        "en": "Night starts at (hour)",
+        "fr": "Début de la nuit (heure)",
+        "de": "Nachtbeginn (Stunde)",
+        "es": "Inicio de la noche (hora)"
+      },
+      "description": {
+        "en": "Local hour, 0 to 23.",
+        "fr": "Heure locale, de 0 à 23.",
+        "de": "Ortszeit, 0 bis 23.",
+        "es": "Hora local, de 0 a 23."
+      },
+      "required": false,
+      "default": 22,
+      "min": 0,
+      "max": 23,
+      "placeholder": {
+        "en": "e.g. 22",
+        "fr": "ex. 22",
+        "de": "z. B. 22",
+        "es": "p. ej. 22"
+      }
+    },
+    {
+      "key": "night_end",
+      "type": "number",
+      "label": {
+        "en": "Night ends at (hour)",
+        "fr": "Fin de la nuit (heure)",
+        "de": "Nachtende (Stunde)",
+        "es": "Fin de la noche (hora)"
+      },
+      "description": {
+        "en": "Local hour, 0 to 23.",
+        "fr": "Heure locale, de 0 à 23.",
+        "de": "Ortszeit, 0 bis 23.",
+        "es": "Hora local, de 0 a 23."
+      },
+      "required": false,
+      "default": 6,
+      "min": 0,
+      "max": 23,
+      "placeholder": {
+        "en": "e.g. 6",
+        "fr": "ex. 6",
+        "de": "z. B. 6",
+        "es": "p. ej. 6"
+      }
+    },
+    {
+      "key": "alert_threshold_kw",
+      "type": "number",
+      "label": {
+        "en": "Alert threshold (kW)",
+        "fr": "Seuil d'alerte (kW)",
+        "de": "Warnschwelle (kW)",
+        "es": "Umbral de alerta (kW)"
+      },
+      "description": {
+        "en": "Weighted hourly mean power above which the alert trigger fires.",
+        "fr": "Puissance moyenne horaire pondérée au-dessus de laquelle l'alerte se déclenche.",
+        "de": "Gewichtete Stundenmittelleistung, ab der der Alarm auslöst.",
+        "es": "Potencia media horaria ponderada a partir de la cual salta la alerta."
+      },
+      "required": false,
+      "default": 5,
+      "min": 0,
+      "max": 100,
+      "placeholder": {
+        "en": "e.g. 5",
+        "fr": "ex. 5",
+        "de": "z. B. 5",
+        "es": "p. ej. 5"
+      }
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "power_threshold_exceeded",
+      "label": {
+        "en": "Power threshold exceeded",
+        "fr": "Seuil de puissance dépassé",
+        "de": "Leistungsschwelle überschritten",
+        "es": "Umbral de potencia superado"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The weighted mean power of the current hour exceeds the alert threshold.",
+        "fr": "La puissance moyenne pondérée de l'heure en cours dépasse le seuil d'alerte.",
+        "de": "Die gewichtete Mittelleistung der laufenden Stunde überschreitet die Warnschwelle.",
+        "es": "La potencia media ponderada de la hora actual supera el umbral de alerta."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
-          "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "key": "power_kw",
+          "type": "number",
+          "label": {
+            "en": "Mean power (kW)",
+            "fr": "Puissance moyenne (kW)",
+            "de": "Mittlere Leistung (kW)",
+            "es": "Potencia media (kW)"
+          }
+        },
+        {
+          "key": "threshold_kw",
+          "type": "number",
+          "label": {
+            "en": "Threshold (kW)",
+            "fr": "Seuil (kW)",
+            "de": "Schwelle (kW)",
+            "es": "Umbral (kW)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "monthly_peak_increased",
+      "label": {
+        "en": "Monthly peak increased",
+        "fr": "Pic du mois en hausse",
+        "de": "Monatsspitze gestiegen",
+        "es": "Pico del mes en aumento"
+      },
+      "description": {
+        "en": "The average of the monthly peaks just rose, so the estimated fee did too.",
+        "fr": "La moyenne des pics du mois vient d'augmenter, et les frais estimés aussi.",
+        "de": "Der Mittelwert der Monatsspitzen ist gestiegen, die geschätzte Gebühr ebenfalls.",
+        "es": "La media de los picos del mes ha subido, y la tarifa estimada también."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "peak_average_kw",
+          "type": "number",
+          "label": {
+            "en": "Peak average (kW)",
+            "fr": "Moyenne des pics (kW)",
+            "de": "Spitzenmittel (kW)",
+            "es": "Media de picos (kW)"
+          }
+        },
+        {
+          "key": "estimated_fee",
+          "type": "number",
+          "label": {
+            "en": "Estimated fee (SEK)",
+            "fr": "Frais estimés (SEK)",
+            "de": "Geschätzte Gebühr (SEK)",
+            "es": "Tarifa estimada (SEK)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "record_power",
+      "label": {
+        "en": "Record household power",
+        "fr": "Enregistrer la puissance du foyer",
+        "de": "Hausleistung erfassen",
+        "es": "Registrar la potencia del hogar"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Feed the fee estimate with the current power, e.g. every minute.",
+        "fr": "Alimente l'estimation avec la puissance actuelle, par ex. chaque minute.",
+        "de": "Speist die Schätzung mit der aktuellen Leistung, z. B. jede Minute.",
+        "es": "Alimenta la estimación con la potencia actual, p. ej. cada minuto."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "power_kw",
+          "type": "number",
+          "label": {
+            "en": "Power (kW)",
+            "fr": "Puissance (kW)",
+            "de": "Leistung (kW)",
+            "es": "Potencia (kW)"
+          },
+          "required": true,
+          "min": 0,
+          "max": 100000
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "hour_average_kw",
+          "type": "number",
+          "label": {
+            "en": "Hourly mean power (kW)",
+            "fr": "Puissance moyenne horaire (kW)",
+            "de": "Stundenmittelleistung (kW)",
+            "es": "Potencia media horaria (kW)"
+          }
+        },
+        {
+          "key": "peak_average_kw",
+          "type": "number",
+          "label": {
+            "en": "Peak average (kW)",
+            "fr": "Moyenne des pics (kW)",
+            "de": "Spitzenmittel (kW)",
+            "es": "Media de picos (kW)"
+          }
+        },
+        {
+          "key": "estimated_fee",
+          "type": "number",
+          "label": {
+            "en": "Estimated fee (SEK)",
+            "fr": "Frais estimés (SEK)",
+            "de": "Geschätzte Gebühr (SEK)",
+            "es": "Tarifa estimada (SEK)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "get_estimate",
+      "label": {
+        "en": "Get the fee estimate",
+        "fr": "Obtenir l'estimation des frais",
+        "de": "Gebührenschätzung abrufen",
+        "es": "Obtener la estimación de la tarifa"
+      },
+      "description": {
+        "en": "Read the month's peaks and estimated fee into the scene.",
+        "fr": "Lit les pics et les frais estimés du mois dans la scène.",
+        "de": "Liest Spitzen und geschätzte Gebühr des Monats in die Szene.",
+        "es": "Lee los picos y la tarifa estimada del mes en la escena."
+      },
+      "timeout_seconds": 15,
+      "outputs": [
+        {
+          "key": "hour_average_kw",
+          "type": "number",
+          "label": {
+            "en": "Hourly mean power (kW)",
+            "fr": "Puissance moyenne horaire (kW)",
+            "de": "Stundenmittelleistung (kW)",
+            "es": "Potencia media horaria (kW)"
+          }
+        },
+        {
+          "key": "peak_average_kw",
+          "type": "number",
+          "label": {
+            "en": "Peak average (kW)",
+            "fr": "Moyenne des pics (kW)",
+            "de": "Spitzenmittel (kW)",
+            "es": "Media de picos (kW)"
+          }
+        },
+        {
+          "key": "estimated_fee",
+          "type": "number",
+          "label": {
+            "en": "Estimated fee (SEK)",
+            "fr": "Frais estimés (SEK)",
+            "de": "Geschätzte Gebühr (SEK)",
+            "es": "Tarifa estimada (SEK)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "peaks_overview",
+      "label": {
+        "en": "Power fee",
+        "fr": "Effektavgift",
+        "de": "Leistungsgebühr",
+        "es": "Tarifa por potencia"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Monthly peak average, estimated fee and highest daily peaks.",
+        "fr": "Moyenne des pics du mois, frais estimés et plus hauts pics journaliers.",
+        "de": "Monatliches Spitzenmittel, geschätzte Gebühr und höchste Tagesspitzen.",
+        "es": "Media de picos del mes, tarifa estimada y picos diarios más altos."
+      },
+      "icon": "zap",
       "action_timeout_seconds": 15
     }
-  ]
+  ],
+  "countries": ["SE"]
 }

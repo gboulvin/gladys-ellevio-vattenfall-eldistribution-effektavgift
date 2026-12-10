@@ -13,5 +13,16 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Ellevio integration, created from the Gladys JavaScript template.
+- Local estimate of the Swedish effektavgift: average of the highest daily hourly peaks of the month, night weighting, tariff per kW, published on an `Effektavgift` device (Sweden only).
+- Scene actions `record_power` and `get_estimate`, scene triggers `power_threshold_exceeded` and `monthly_peak_increased`, and the `peaks_overview` dashboard widget.
+- Descriptions and texts in English, French, German and Spanish.
+
+### Changed
+
+- The SDK is at its latest version (0.16.1).
+
+### Removed
+
+- The demo devices, weather driver and demo scene entries of the template.
 
 [Unreleased]: https://github.com/gboulvin/gladys-ellevio-vattenfall-eldistribution-effektavgift/commits/main
