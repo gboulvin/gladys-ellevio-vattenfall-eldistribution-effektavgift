@@ -21,6 +21,9 @@ import { PEAKS_WIDGET, WIDGETS } from '../src/widgets.js';
 import { normalizeConfig } from '../src/config.js';
 
 const config = normalizeConfig();
+// Night hours count at a reduced weight: tests that read the real clock pin it
+// to a weekday morning, or they would fail when run at night.
+const DAYTIME = Date.UTC(2026, 0, 5, 10);
 let gladys;
 
 beforeEach(async () => {
@@ -41,7 +44,8 @@ test('Gladys accepts the discovery payload and every feature has its columns', a
   }
 });
 
-test('record_power publishes the states and returns the outputs', async () => {
+test('record_power publishes the states and returns the outputs', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: DAYTIME });
   const out = await SCENE_ACTIONS.record_power(gladys, { fields: { power_kw: 3 }, config });
   assert.equal(out.hour_average_kw, 3);
   assert.equal(out.peak_average_kw, 3);
@@ -54,14 +58,15 @@ test('record_power rejects an invalid power', async () => {
   await assert.rejects(SCENE_ACTIONS.record_power(gladys, { fields: { power_kw: -2 }, config }));
 });
 
-test('get_estimate reads the month into the scene', async () => {
+test('get_estimate reads the month into the scene', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: DAYTIME });
   await recordReading(4);
   const out = await SCENE_ACTIONS.get_estimate(gladys, { fields: {}, config });
   assert.equal(out.peak_average_kw, 4);
 });
 
 test('the threshold trigger fires once per hour, from the timer', async () => {
-  const now = new Date();
+  const now = new Date(DAYTIME);
   await recordReading(9, now);
   await tick(gladys, now);
   await tick(gladys, now);
